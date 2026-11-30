@@ -118,6 +118,16 @@ namespace Anticipation
 
         // Which column the table is sorted by, and which way. Click a heading to sort by it; click
         // it again to reverse.
+        // What kind of engine or car it is, as the game's equipment list names it (a G-16 Prairie,
+        // say), for the tooltip on its number.
+        private static string Kind(Car car)
+        {
+            if (car == null)
+                return null;
+            string model = car.DefinitionInfo.Metadata?.Name;
+            return string.IsNullOrEmpty(model) ? null : model;
+        }
+
         private enum SortBy { Car, Arrival, Description }
         private static SortBy _sortBy = SortBy.Arrival;
         private static bool _descending;
@@ -146,15 +156,20 @@ namespace Anticipation
                 row.AddButton(Heading("Arrival Time", SortBy.Arrival), () => SortOn(SortBy.Arrival, window)).Width(TimeColumn);
                 row.AddButton(Heading("Description", SortBy.Description), () => SortOn(SortBy.Description, window)).RectTransform.FlexibleWidth();
             });
-            var rows = new List<(string car, Away away)>();
+            var rows = new List<(string car, Car obj, Away away)>();
             foreach (Away away in group)
             {
-                List<string> cars = away.OnOrder ? new List<string> { "On order" } : Shown(away).Select(c => c.DisplayName).ToList();
+                if (away.OnOrder)
+                {
+                    rows.Add(("On order", null, away));
+                    continue;
+                }
+                List<Car> cars = Shown(away).ToList();
                 if (cars.Count == 0)
-                    cars = away.Cars.Select(c => c.DisplayName).ToList();
-                rows.AddRange(cars.Select(c => (c, away)));
+                    cars = away.Cars;
+                rows.AddRange(cars.Select(c => (c.DisplayName, c, away)));
             }
-            IOrderedEnumerable<(string car, Away away)> sorted;
+            IOrderedEnumerable<(string car, Car obj, Away away)> sorted;
             switch (_sortBy)
             {
                 case SortBy.Car:
@@ -167,12 +182,15 @@ namespace Anticipation
                     sorted = _descending ? rows.OrderByDescending(r => r.away.Expected.TotalSeconds) : rows.OrderBy(r => r.away.Expected.TotalSeconds);
                     break;
             }
-            foreach ((string car, Away away) in sorted.ThenBy(r => r.car, CarNumberOrder.Instance))
+            foreach ((string car, Car obj, Away away) in sorted.ThenBy(r => r.car, CarNumberOrder.Instance))
             {
                 Away a = away;
                 section.HStack(row =>
                 {
-                    row.AddLabel(car).Width(CarColumn);
+                    RectTransform name = row.AddLabel(car).Width(CarColumn);
+                    string kind = Kind(obj);
+                    if (kind != null)
+                        name.Tooltip(car, kind);
                     row.AddLabel(() => Arrival(a), UIPanelBuilder.Frequency.Periodic).Width(TimeColumn);
                     row.AddLabel(a.What + (a.HeldOver ? " <color=#E0A040>(held over: the interchange was full)</color>" : "")).FlexibleWidth();
                 });

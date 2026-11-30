@@ -99,8 +99,8 @@ namespace Anticipation
             return null;
         }
 
-        // An hourglass, drawn in the cream of the game's own icons (their colour is in their
-        // pictures, not the button's tint).
+        // An outlined hourglass drawn in the warm cream and thin line weight of the game's top-bar
+        // icons (their colour is in their pictures, not the button's tint).
         private static Sprite Icon()
         {
             if (_icon != null)
@@ -119,11 +119,11 @@ namespace Anticipation
                         for (int j = 0; j < 4; j++)
                         {
                             float px = x + (i + 0.5f) / 4f, py = size - y - (j + 0.5f) / 4f;
-                            if (Covered(56f + (px - 32f) / Scale, 65.5f + (py - 32f) / Scale))
+                            if (Covered(px, py))
                                 hits++;
                         }
                     }
-                    pixels[y * size + x] = new Color32(220, 212, 200, (byte)(hits * 255 / 16));
+                    pixels[y * size + x] = new Color32(208, 201, 188, (byte)(hits * 255 / 16));
                 }
             }
             texture.SetPixels32(pixels);
@@ -132,38 +132,56 @@ namespace Anticipation
             return _icon;
         }
 
-        // The drawing is 112 x 131 units, centred on (56, 65.5), y down; this fits it to the 64 px icon.
-        private const float Scale = 0.52f;
-
-        // Whether the point (u, v) of the drawing is solid: a cap at top and bottom, the glass
-        // between them pinched to a neck, hollow above the neck, with sand falling in a thin
-        // stream onto a pile in the lower bulb.
-        private static bool Covered(float u, float v)
+        // Whether the point (x, y) on the 64 x 64 icon (y down) is solid: thin rounded caps at top
+        // and bottom, hollow glass bulbs outlined at a uniform stroke width, and sand trickling from
+        // the upper funnel onto a small mound in the lower bulb.
+        private static bool Covered(float x, float y)
         {
-            if (Cap(u, v, 10f, 19f) || Cap(u, v, 112f, 121f))
+            const float mid = 32f;
+            const float topY = 8.5f, botY = 55.5f;
+            const float capH = 2.7f, capR = capH * 0.5f, capHalf = 19.5f;
+            const float stroke = 2.6f, halfStroke = stroke * 0.5f;
+            const float bulbHalf = 15.5f, neckHalf = 3.1f;
+            const float innerTop = topY + capR, innerBot = botY - capR;
+            const float halfH = (innerBot - innerTop) * 0.5f;
+            const float t0 = 0.08f, t1 = 0.72f;
+            const float gap = 2.4f;
+
+            float cx = Mathf.Clamp(x, mid - capHalf + capR, mid + capHalf - capR);
+            float dxCap = x - cx;
+            if (dxCap * dxCap + (y - topY) * (y - topY) <= capR * capR)
                 return true;
-            if (v < 18f || v > 113f)
+            if (dxCap * dxCap + (y - botY) * (y - botY) <= capR * capR)
+                return true;
+            if (y < topY || y > botY)
                 return false;
-            float t = Mathf.Abs(v - 65.5f) / 46.5f;
-            float half = 17f + 17f * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.1f, 0.8f, t));
-            float d = Mathf.Abs(u - 56f);
-            if (d >= half)
-                return false;
-            float inner = half - 9f;
-            if (v >= 32f && v <= 65.5f && d < inner)
-                return false;
-            if (v >= 62f && v <= 96f && d < 2f)
-                return false;
-            if (v >= 90f && v <= 110f && d < Mathf.Min((v - 90f) / 20f * 26f, inner))
-                return false;
-            return true;
-        }
 
-        private static bool Cap(float u, float v, float top, float bottom)
-        {
-            const float r = 4.5f;
-            float cu = Mathf.Clamp(u, 10f + r, 102f - r), cv = Mathf.Clamp(v, top + r, bottom - r);
-            return (u - cu) * (u - cu) + (v - cv) * (v - cv) <= r * r;
+            float t = Mathf.Abs(y - mid) / halfH;
+            float u = Mathf.Clamp01((t - t0) / (t1 - t0));
+            float hw = neckHalf + (bulbHalf - neckHalf) * (u * u * (3f - 2f * u));
+            float du = u > 0f && u < 1f ? 6f * u * (1f - u) : 0f;
+            float slope = (bulbHalf - neckHalf) * du / ((t1 - t0) * halfH);
+            float scale = Mathf.Sqrt(1f + slope * slope);
+            float dx = Mathf.Abs(x - mid);
+            if (Mathf.Abs(dx - hw) <= halfStroke * scale)
+                return true;
+
+            float inner = hw - halfStroke * scale;
+            if (y <= innerTop || y >= innerBot || dx >= inner)
+                return false;
+
+            if (y >= mid - 11.5f && y <= mid - 2.2f && dx <= inner - gap)
+                return true;
+            if (y >= mid - 1.2f && y <= innerBot - 9f && dx <= 0.9f)
+                return true;
+            const float pileTop = innerBot - 10f, pileBot = innerBot - 2.2f;
+            if (y >= pileTop && y <= pileBot)
+            {
+                float frac = (y - pileTop) / (pileBot - pileTop);
+                if (dx <= frac * (bulbHalf - halfStroke - gap - 0.5f))
+                    return true;
+            }
+            return false;
         }
     }
 }
