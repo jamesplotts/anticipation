@@ -1,7 +1,8 @@
 # Anticipation
 
 Source: https://github.com/jamesplotts/anticipation
-Download: https://www.nexusmods.com/railroader/mods/2104 (or the GitHub releases)
+Download: https://github.com/jamesplotts/anticipation/releases
+Mod Catalog: https://jamesplotts.github.io/railroader-mods/#mod=anticipation
 
 A Railroader mod for the 0.6 "Maintenance of Way" built-in mod loader.
 
@@ -12,7 +13,7 @@ Send a car through an interchange to be loaded, such as coal from Carolina Fuel 
   - what it went for, such as "Coal from Carolina Fuel Co.";
   - when it's expected back: the day, the time, and how long until then. The time is the first interchange service after the car is ready, including any extra service you've scheduled;
   - a "held over" note if the car missed its service because the interchange was full. It's then expected at the next service.
-- If you also run [Load Broker](https://www.nexusmods.com/railroader/mods/2376), the carloads you've ordered through it are listed too, as "On order (Load Broker)", with when they'll arrive. Neither mod needs the other.
+- If you also run [Load Broker](https://github.com/jamesplotts/loadbroker), the carloads you've ordered through it are listed too, as "On order (Load Broker)", with when they'll arrive. Neither mod needs the other.
 - Equipment you've bought and are waiting for is listed too, with the price you paid.
 - **Log** and **Table** buttons at the top switch views. Table lists one row per car with three columns: Car #, Arrival Time and Description; click a heading to sort by it, again to reverse, and hover a car number to see what kind of engine or car it is. Log shows each group of cars with what it went for and when it's back. The window remembers your choice.
 - The list updates by itself as cars leave and come back, and the countdowns tick down as the clock runs.
@@ -51,7 +52,7 @@ MIT licensed.
 - README notes a reported conflict with East Whittier yard mods (track flashing); the cause isn't known yet.
 
 ### 0.1.2 (2026-11-21)
-- Carloads ordered with [Load Broker](https://www.nexusmods.com/railroader/mods/2376) are listed too, as "On order (Load Broker)", with what was ordered, from whom, the price and when it arrives. They drop off the list when the car comes in. Load Broker isn't required.
+- Carloads ordered with [Load Broker](https://github.com/jamesplotts/loadbroker) are listed too, as "On order (Load Broker)", with what was ordered, from whom, the price and when it arrives. They drop off the list when the car comes in. Load Broker isn't required.
 
 ### 0.1.1 (2026-11-16)
 - The button shows its own hourglass icon, in the same cream as the game's icons. Before, it showed a copy of the Switch List icon.
