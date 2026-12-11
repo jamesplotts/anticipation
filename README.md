@@ -4,6 +4,7 @@
 
 Source: https://github.com/jamesplotts/anticipation
 Download: https://github.com/jamesplotts/anticipation/releases
+
 A Railroader mod for the 0.6 "Maintenance of Way" built-in mod loader.
 
 Send a car through an interchange to be loaded, such as coal from Carolina Fuel Co. or ties from Atlantic Locomotive Works, and it leaves the map until the railroad brings it back. Anticipation keeps track of those cars for you.
