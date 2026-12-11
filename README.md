@@ -1,5 +1,7 @@
 # Anticipation
 
+**Download:** [railroadermods.com/mod/anticipation](https://railroadermods.com/mod/anticipation) (virus-scanned releases), or install and keep it updated with the [Switchyard mod manager](https://github.com/jamesplotts/switchyard).
+
 Source: https://github.com/jamesplotts/anticipation
 Download: https://github.com/jamesplotts/anticipation/releases
 Mod Catalog: https://jamesplotts.github.io/railroader-mods/#mod=anticipation
